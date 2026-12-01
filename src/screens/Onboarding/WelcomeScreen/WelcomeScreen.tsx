@@ -1,152 +1,206 @@
-import { useTheme } from '../../../theme';
-import { createStyles } from './styles';
-import React, { useMemo } from 'react';
-
-import { Text, View, ScrollView, Animated } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  Alert,
+  AppState,
+  AppStateStatus,
+  NativeScrollEvent,
+  NativeSyntheticEvent,
+  Image,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+  useWindowDimensions,
+  Platform,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import notifee, { AuthorizationStatus } from '@notifee/react-native';
+import mimoImage from '../../../assets/images/momo.png';
+import { Screen } from '../../../components';
 import { OnboardingStackParamList } from '../../../navigation/types';
+import AppUsageMethods from '../../../native/AppUsageModule';
+import { useTheme } from '../../../theme';
+import { createStyles } from './styles';
 
-import { Screen, AppButton } from '../../../components';
-import MainLogo from '../../../assets/svgs/MainLogo';
+type IntroPage = {
+  title: string;
+  name?: string;
+  description: string;
+};
+
+const INTRO_PAGES: IntroPage[] = [
+  {
+    title: 'Hey, this is',
+    name: 'Mimo',
+    description: 'Your partner in helping you to be a better you.',
+  },
+  {
+    title: 'Less Scrolling.\nMore Living.',
+    description:
+      "I'll help you notice mindless scrolling and build healthier digital habits, one move at a time.\n\nAllow Notifications access to continue.",
+  },
+  {
+    title: "Let's Look\nOut For You.",
+    description:
+      'Enable usage access so I can notice scrolling loops and gently remind you to take a break.\n\nSteps to continue...',
+  },
+];
 
 export const WelcomeScreen = () => {
   const { theme } = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<NativeStackNavigationProp<OnboardingStackParamList>>();
+  const scrollRef = useRef<ScrollView>(null);
+  const waitingForUsagePermission = useRef(false);
+  const [page, setPage] = useState(0);
+  const { width, height } = useWindowDimensions();
+  const mascotSize = Math.min(width * 0.88, height * 0.42, 350);
 
-  const scrollY = useMemo(() => new Animated.Value(0), []);
-  const [contentHeight, setContentHeight] = React.useState(1);
-  const [scrollViewHeight, setScrollViewHeight] = React.useState(0);
-  const [displayPercent, setDisplayPercent] = React.useState(0);
-
-  const progressBarWidth = scrollY.interpolate({
-    inputRange: [0, Math.max(1, contentHeight - scrollViewHeight)],
-    outputRange: ['0%', '100%'],
-    extrapolate: 'clamp',
-  });
+  const handlePageChange = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    setPage(Math.round(event.nativeEvent.contentOffset.x / width));
+  };
 
   React.useEffect(() => {
-    const listenerId = scrollY.addListener(({ value }) => {
-      const maxScroll = Math.max(1, contentHeight - scrollViewHeight);
-      const p = Math.floor((value / maxScroll) * 100);
-      setDisplayPercent(Math.min(100, Math.max(0, p)));
-    });
-    return () => scrollY.removeListener(listenerId);
-  }, [scrollY, contentHeight, scrollViewHeight]);
+    const subscription = AppState.addEventListener('change', (nextState: AppStateStatus) => {
+      if (nextState !== 'active' || !waitingForUsagePermission.current) {
+        return;
+      }
 
-  const HEADER_HEIGHT = 160;
-  const STACK_ITEM_HEIGHT = 100;
-  const SECTION_GAP = 300;
-
-  const renderNarrativeItem = (text: string, subText: string | null, index: number) => {
-    // When the absolute scroll position reaches these points, the item starts moving/showing
-    const startY = (index + 1) * SECTION_GAP;
-    const finalStackTop = HEADER_HEIGHT + index * STACK_ITEM_HEIGHT;
-
-    // Fade in as we scroll toward the section
-    const opacity = scrollY.interpolate({
-      inputRange: [startY - 200, startY],
-      outputRange: [0, 1],
-      extrapolate: 'clamp',
+      void AppUsageMethods.hasUsagePermission().then(hasPermission => {
+        if (hasPermission) {
+          waitingForUsagePermission.current = false;
+          navigation.navigate('ProfileSurvey');
+        }
+      });
     });
 
-    // Move from off-screen or below up to the fixed stack position
-    const translateY = scrollY.interpolate({
-      inputRange: [0, startY - 200, startY],
-      outputRange: [600, 600, finalStackTop],
-      extrapolate: 'clamp',
-    });
+    return () => subscription.remove();
+  }, [navigation]);
 
-    return (
-      <Animated.View
-        key={`narrative-${index}`}
-        pointerEvents="none"
-        style={[
-          styles.stackedItem,
+  const goToPage = (nextPage: number) => {
+    scrollRef.current?.scrollTo({ x: width * nextPage, animated: true });
+    setPage(nextPage);
+  };
+
+  const requestNotifications = async () => {
+    try {
+      const settings = await notifee.requestPermission();
+      if (settings.authorizationStatus === AuthorizationStatus.AUTHORIZED) {
+        goToPage(2);
+        return;
+      }
+
+      Alert.alert(
+        'Notifications are off',
+        'Enable notifications in your phone settings to continue.',
+        [
+          { text: 'Not now', style: 'cancel' },
           {
-            height: STACK_ITEM_HEIGHT,
-            opacity,
-            transform: [{ translateY }],
-            zIndex: 10 + index,
+            text: 'Open Settings',
+            onPress: () => {
+              void notifee.openNotificationSettings();
+            },
           },
-        ]}
-      >
-        <Text style={styles.narrativeText}>{text}</Text>
-        {subText && <Text style={styles.narrativeTextSub}>{subText}</Text>}
-      </Animated.View>
-    );
+        ],
+      );
+    } catch (error) {
+      Alert.alert('Permission error', 'Unable to request notification access.');
+      // eslint-disable-next-line no-console
+      console.error('Unable to request notification permission:', error);
+    }
+  };
+
+  const requestUsagePermission = async () => {
+    if (Platform.OS !== 'android') {
+      Alert.alert('Unavailable', 'Usage Access is currently supported on Android only.');
+      return;
+    }
+
+    try {
+      if (await AppUsageMethods.hasUsagePermission()) {
+        navigation.navigate('ProfileSurvey');
+        return;
+      }
+
+      waitingForUsagePermission.current = true;
+      AppUsageMethods.openUsageSettings();
+    } catch (error) {
+      waitingForUsagePermission.current = false;
+      Alert.alert('Permission error', 'Unable to open Usage Access settings.');
+      // eslint-disable-next-line no-console
+      console.error('Unable to open Usage Access settings:', error);
+    }
+  };
+
+  const handleContinue = () => {
+    if (page === 0) {
+      goToPage(1);
+      return;
+    }
+
+    if (page === 1) {
+      void requestNotifications();
+      return;
+    }
+
+    void requestUsagePermission();
   };
 
   return (
     <Screen showBackButton={false}>
-      <View style={styles.wrapper}>
-        {/* Layer 1: Persistent Narrative Stack */}
-        <Animated.View pointerEvents="none" style={[styles.header, { height: HEADER_HEIGHT }]}>
-          <MainLogo size={48} color={theme.colors.textPrimary} />
-          <Text style={styles.title}>Welcome to Endloop</Text>
-        </Animated.View>
-
-        {renderNarrativeItem('Perfect.', 'Exactly as expected.', 0)}
-        {renderNarrativeItem(
-          'Subject reacted in under a second..',
-          'Zero hesitation.Zero resistance',
-          1,
-        )}
-        {renderNarrativeItem('Case number 83947.', 'Scrolling addiction confirmed.', 2)}
-        {renderNarrativeItem('You just proved it yourself.', 'Agent LOOP reporting for duty.', 3)}
-
+      <View style={styles.container}>
         <ScrollView
-          onContentSizeChange={(_, h) => setContentHeight(h)}
-          onLayout={e => setScrollViewHeight(e.nativeEvent.layout.height)}
-          onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-            useNativeDriver: false,
-          })}
-          scrollEventThrottle={16}
-          style={styles.wrapper}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
+          ref={scrollRef}
+          horizontal
+          pagingEnabled
+          scrollEnabled={false}
+          bounces={false}
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={handlePageChange}
+          style={styles.pages}
+          accessibilityLabel="Mimo introduction"
         >
-          <View style={[styles.container, { paddingTop: HEADER_HEIGHT + 10 }]}>
-            <Animated.View
-              pointerEvents="none"
-              style={{
-                opacity: scrollY.interpolate({
-                  inputRange: [0, 100],
-                  outputRange: [1, 0],
-                  extrapolate: 'clamp',
-                }),
-              }}
-            >
-              <Text style={styles.subtitle}>Scroll down to proceed.</Text>
-            </Animated.View>
+          {INTRO_PAGES.map((intro, index) => (
+            <View key={intro.title} style={[styles.page, { width }]}>
+              <View style={[styles.mascotArea, { height: mascotSize + 16 }]}>
+                <Image source={mimoImage} resizeMode="contain" style={styles.mascotImage} />
+              </View>
 
-            {/* Empty space to allow scrolling through triggers */}
-            <View style={styles.narrativeSpacer} />
-
-            <View style={styles.bottomSection}>
-              <AppButton
-                title="Alright bro… you got me"
-                onPress={() => navigation.navigate('Permission')}
-              />
+              <View style={styles.copy}>
+                {index === 0 ? (
+                  <>
+                    <Text style={styles.eyebrow}>{intro.title}</Text>
+                    <Text style={styles.name}>{intro.name}</Text>
+                  </>
+                ) : (
+                  <Text style={styles.title}>{intro.title}</Text>
+                )}
+                <Text style={styles.description}>{intro.description}</Text>
+              </View>
             </View>
-          </View>
+          ))}
         </ScrollView>
 
-        {/* UI Overlays */}
-        <View style={styles.percentIndicator}>
-          <Text style={styles.percentText}>{displayPercent}%</Text>
-        </View>
+        <View style={styles.footer}>
+          <View style={styles.progress} accessibilityLabel={`Page ${page + 1} of 3`}>
+            {INTRO_PAGES.map((intro, index) => (
+              <View
+                key={intro.title}
+                style={[styles.progressMark, index === page && styles.progressMarkActive]}
+              />
+            ))}
+          </View>
 
-        <View style={styles.progressBarBackground}>
-          <Animated.View
-            style={[
-              styles.progressBarFill,
-              {
-                width: progressBarWidth,
-              },
-            ]}
-          />
+          <Pressable
+            accessibilityRole="button"
+            onPress={handleContinue}
+            style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
+          >
+            <Text style={styles.buttonText}>
+              {page === INTRO_PAGES.length - 1 ? 'Grant Permission' : 'Next'}
+            </Text>
+          </Pressable>
         </View>
       </View>
     </Screen>

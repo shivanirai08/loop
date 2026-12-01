@@ -7,7 +7,7 @@
     "ios": "react-native run-ios",
     "start": "react-native start --reset-cache",
     "test": "jest",
-    "postinstall": "cd ios && pod install",
+    "postinstall": "node scripts/patch-rn-foojay.js && cd ios && pod install",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix --max-warnings 0",

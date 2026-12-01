@@ -1,45 +1,37 @@
-import React, { useMemo, useEffect } from 'react';
-import { useTheme } from '../../../theme';
-import { createStyles } from './styles';
-
-import { View, Dimensions, Text } from 'react-native';
+import React, { useCallback, useEffect, useMemo } from 'react';
+import { Image, Text, View, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { RootStackParamList } from '../../../navigation/types';
-import LinearGradient from 'react-native-linear-gradient';
 import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  withDelay,
-  runOnJS,
   Easing,
+  cancelAnimation,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
 } from 'react-native-reanimated';
-
+import mimoImage from '../../../assets/images/momo.png';
+import { RootStackParamList } from '../../../navigation/types';
 import AppUsageMethods from '../../../native/AppUsageModule';
 import { getHasLaunched } from '../../../utils/storage';
-
-const { width, height } = Dimensions.get('window');
-
-import MainLogo from '../../../assets/svgs/MainLogo';
+import { createStyles } from './styles';
 
 export const SplashScreen = () => {
-  const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const { width, height } = useWindowDimensions();
+  const mascotSize = Math.min(width * 1.25, height * 0.66);
+  const brandOpacity = useSharedValue(0);
+  const brandTranslateY = useSharedValue(-height * 0.23);
+  const mascotScale = useSharedValue(0.5);
+  const taglineOpacity = useSharedValue(0);
+  const taglineTranslateY = useSharedValue(12);
+  const splashComplete = useSharedValue(0);
+  const styles = useMemo(() => createStyles(Math.min(width * 0.15, 58), height), [height, width]);
 
-  // Animation values
-  const screenOpacity = useSharedValue(1);
-  const logoScale = useSharedValue(0.8);
-  const logoOpacity = useSharedValue(0);
-  const wordmarkOpacity = useSharedValue(0);
-  const infoOpacity = useSharedValue(0);
-  const scanLineY = useSharedValue(-100);
-
-  const checkStateAndNavigate = async () => {
+  const checkStateAndNavigate = useCallback(async () => {
     try {
-      const launched = getHasLaunched();
-      if (!launched) {
+      if (!getHasLaunched()) {
         navigation.replace('Onboarding', { screen: 'Welcome' });
         return;
       }
@@ -54,144 +46,81 @@ export const SplashScreen = () => {
         screen: 'HomeStack',
         params: { screen: 'HomeScreen' },
       });
-    } catch {
-      // Fallback navigation in case of any error
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error('Unable to check onboarding state:', error);
       navigation.replace('Onboarding', { screen: 'Welcome' });
     }
-  };
+  }, [navigation]);
 
   useEffect(() => {
-    // 0.0s — Scan line sweep starts — 0.8s duration
-    scanLineY.value = withTiming(height + 100, {
-      duration: 1000,
-      easing: Easing.linear,
+    mascotScale.value = withTiming(0.85, {
+      duration: 2800,
+      easing: Easing.out(Easing.cubic),
     });
-
-    // 0.3s — Logo fades in + scales up to 100% (1.0) — 0.6s duration
-    logoOpacity.value = withDelay(
-      300,
-      withTiming(1, {
-        duration: 600,
-        easing: Easing.out(Easing.quad),
-      }),
+    brandOpacity.value = withDelay(650, withTiming(1, { duration: 850 }));
+    brandTranslateY.value = withDelay(
+      650,
+      withTiming(0, { duration: 1800, easing: Easing.out(Easing.cubic) }),
     );
-    logoScale.value = withDelay(
-      300,
-      withTiming(1, {
-        duration: 600,
-        easing: Easing.out(Easing.quad),
-      }),
+    taglineOpacity.value = withDelay(1800, withTiming(1, { duration: 650 }));
+    taglineTranslateY.value = withDelay(
+      1800,
+      withTiming(0, { duration: 650, easing: Easing.out(Easing.cubic) }),
     );
-
-    // 1.2s — "endloop" wordmark fades in — 0.4s duration
-    wordmarkOpacity.value = withDelay(
-      1200,
-      withTiming(1, {
-        duration: 400,
-        easing: Easing.out(Easing.quad),
-      }),
-    );
-
-    // 2.0s — Classification text appears — 0.3s fade
-    infoOpacity.value = withDelay(
-      2000,
-      withTiming(
-        1,
-        {
-          duration: 300,
-          easing: Easing.out(Easing.quad),
-        },
-        () => {
-          // 2.8s — Navigate
+    splashComplete.value = withDelay(
+      4800,
+      withTiming(1, { duration: 1 }, finished => {
+        if (finished) {
           runOnJS(checkStateAndNavigate)();
-        },
-      ),
+        }
+      }),
     );
-  }, []);
 
-  const animatedScreenStyle = useAnimatedStyle(() => ({
-    opacity: screenOpacity.value,
+    return () => {
+      cancelAnimation(mascotScale);
+      cancelAnimation(splashComplete);
+    };
+  }, [
+    brandOpacity,
+    brandTranslateY,
+    checkStateAndNavigate,
+    mascotScale,
+    splashComplete,
+    taglineOpacity,
+    taglineTranslateY,
+  ]);
+
+  const brandStyle = useAnimatedStyle(() => ({
+    opacity: brandOpacity.value,
+    transform: [{ translateY: brandTranslateY.value }],
   }));
-
-  const animatedLogoStyle = useAnimatedStyle(() => ({
-    opacity: logoOpacity.value,
-    transform: [{ scale: logoScale.value }],
+  const mascotStyle = useAnimatedStyle(() => ({
+    width: mascotSize * mascotScale.value,
+    height: (mascotSize * mascotScale.value * 768) / 683,
+    marginLeft: -(mascotSize * mascotScale.value) / 2,
   }));
-
-  const animatedWordmarkStyle = useAnimatedStyle(() => ({
-    opacity: wordmarkOpacity.value,
-  }));
-
-  const animatedInfoStyle = useAnimatedStyle(() => ({
-    opacity: infoOpacity.value,
-  }));
-
-  const animatedScanLineStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: scanLineY.value }],
+  const taglineStyle = useAnimatedStyle(() => ({
+    opacity: taglineOpacity.value,
+    transform: [{ translateY: taglineTranslateY.value }],
   }));
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#000' }}>
-      <Animated.View style={[{ flex: 1 }, animatedScreenStyle]}>
-        <LinearGradient
-          colors={['#CBE91B', '#DDFF62']}
-          style={styles.container}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-        >
-          {/* Scan Line */}
-          <Animated.View
-            style={[
-              {
-                position: 'absolute',
-                width: '100%',
-                height: 2,
-                backgroundColor: 'rgba(255, 255, 255, 0.5)',
-                zIndex: 10,
-                shadowColor: '#fff',
-                shadowOffset: { width: 0, height: 0 },
-                shadowOpacity: 1,
-                shadowRadius: 10,
-                elevation: 5,
-              },
-              animatedScanLineStyle,
-            ]}
-          />
+    <View style={styles.container}>
+      <Animated.View style={[styles.brand, brandStyle]}>
+        <Text style={styles.wordmark}>moodo</Text>
+        <Animated.Text style={[styles.tagline, taglineStyle]}>
+          Be mindful of every move
+        </Animated.Text>
+      </Animated.View>
 
-          <View style={{ alignItems: 'center' }}>
-            <Animated.View style={animatedLogoStyle}>
-              <MainLogo size={width * 0.25} color="#000000" />
-            </Animated.View>
-
-            <Animated.View style={[animatedWordmarkStyle, { marginTop: 16 }]}>
-              <Text
-                style={{
-                  fontSize: 36,
-                  fontWeight: '900',
-                  color: '#000',
-                  letterSpacing: -1.5,
-                  textAlign: 'center',
-                }}
-              >
-                endloop
-              </Text>
-            </Animated.View>
-          </View>
-
-          <Animated.View style={[animatedInfoStyle, { position: 'absolute', bottom: 60 }]}>
-            <Text
-              style={{
-                fontSize: 12,
-                fontWeight: '600',
-                color: 'rgba(0,0,0,0.4)',
-                letterSpacing: 3,
-                textAlign: 'center',
-              }}
-            >
-              AGENT LOOP INITIALISING...
-            </Text>
-          </Animated.View>
-        </LinearGradient>
+      <Animated.View style={[styles.mascot, mascotStyle]}>
+        <Image source={mimoImage} resizeMode="contain" style={styles.mascotImage} />
+        <View style={styles.indicators}>
+          {[0, 1, 2].map(dot => (
+            <View key={dot} style={[styles.indicator, dot === 0 && styles.indicatorActive]} />
+          ))}
+        </View>
       </Animated.View>
     </View>
   );
