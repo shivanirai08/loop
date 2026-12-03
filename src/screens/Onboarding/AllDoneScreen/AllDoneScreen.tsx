@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Text, View, Image } from 'react-native';
+import { View, Image } from 'react-native';
+import { AppText as Text } from '../../../components/ui/AppText';
 import { useNavigation, CommonActions } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Animated, { FadeInUp, ZoomIn } from 'react-native-reanimated';

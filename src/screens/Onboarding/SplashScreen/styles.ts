@@ -46,13 +46,13 @@ export const createStyles = (brandSize: number, screenHeight: number) =>
     },
     tagline: {
       color: BODY,
-      fontFamily: 'DMSans-Regular',
+      fontFamily: 'Nunito-Regular',
       fontSize: 15,
       marginTop: 4,
     },
     wordmark: {
       color: FOREGROUND,
-      fontFamily: 'DMSans-Bold',
+      fontFamily: 'Nunito-Bold',
       fontSize: brandSize,
       letterSpacing: -2,
     },

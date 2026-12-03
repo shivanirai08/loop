@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Text, View, Image } from 'react-native';
+import { View, Image } from 'react-native';
+import { AppText as Text } from '../../../components/ui/AppText';
 import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 import ViewShot from 'react-native-view-shot';
 import Share from 'react-native-share';

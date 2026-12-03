@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, TouchableOpacity, Text, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { AppText as Text } from './ui/AppText';
 import { useTheme } from '../theme';
 
 export const ThemeSwitcher = () => {

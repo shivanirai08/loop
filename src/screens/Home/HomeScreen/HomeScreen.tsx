@@ -1,6 +1,7 @@
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import React, { useCallback, useMemo, useState, useEffect } from 'react';
-import { Text, View, Image, TouchableOpacity, TextInput } from 'react-native';
+import { View, Image, TouchableOpacity, TextInput } from 'react-native';
+import { AppText as Text } from '../../../components/ui/AppText';
 import Animated, { useSharedValue, withTiming, useAnimatedProps } from 'react-native-reanimated';
 import { HomeNavigationProp } from '../../../navigation/types';
 import { Screen } from '../../../components';

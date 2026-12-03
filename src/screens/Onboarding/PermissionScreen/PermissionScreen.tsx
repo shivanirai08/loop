@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
-import { Alert, Text, View, AppState, AppStateStatus, Animated } from 'react-native';
+import { Alert, View, AppState, AppStateStatus, Animated } from 'react-native';
+import { AppText as Text } from '../../../components/ui/AppText';
 import { useNavigation, CommonActions, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../../navigation/types';

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Text, View, Pressable, ScrollView } from 'react-native';
+import { View, Pressable, ScrollView } from 'react-native';
+import { AppText as Text } from '../../../components/ui/AppText';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Flame, Heart, Brain, Info } from 'lucide-react-native';

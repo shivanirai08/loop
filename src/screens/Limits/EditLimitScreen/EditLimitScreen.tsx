@@ -1,15 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Text,
-  TouchableOpacity,
-  View,
-  ActivityIndicator,
-  Image,
-  TextInput,
-  Platform,
-  UIManager,
-  GestureResponderEvent,
-} from 'react-native';
+import { TouchableOpacity, View, ActivityIndicator, Image, TextInput, Platform, UIManager, GestureResponderEvent } from 'react-native';
+import { AppText as Text } from '../../../components/ui/AppText';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import Animated, {
   useSharedValue,

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, Animated, Dimensions } from 'react-native';
+import { View, Animated, Dimensions } from 'react-native';
+import { AppText as Text } from '../../../components/ui/AppText';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { OnboardingStackParamList } from '../../../navigation/types';

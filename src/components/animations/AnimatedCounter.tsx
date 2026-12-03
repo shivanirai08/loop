@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { TextInput, TextInputProps } from 'react-native';
 import Animated, { useAnimatedProps, useSharedValue, withTiming } from 'react-native-reanimated';
+import { getNunitoFontFamily } from '../ui/AppText';
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
@@ -36,7 +37,7 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
     <AnimatedTextInput
       underlineColorAndroid="transparent"
       editable={false}
-      style={style}
+      style={[style, { fontFamily: getNunitoFontFamily(style) }]}
       animatedProps={animatedProps}
       defaultValue={value.toString()}
     />

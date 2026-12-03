@@ -1,0 +1,81 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/fonts/Nunito-Black.ttf",
+      "sha1": "d42149a9195f3926bee1262ba938510f1b6bff63"
+    },
+    {
+      "path": "assets/fonts/Nunito-BlackItalic.ttf",
+      "sha1": "4eb9df78552e36b7375dd261c4b3e2d06a9c4260"
+    },
+    {
+      "path": "assets/fonts/Nunito-Bold.ttf",
+      "sha1": "cabaa91a8bf53350ac008effd9ac06c9f40fbe71"
+    },
+    {
+      "path": "assets/fonts/Nunito-BoldItalic.ttf",
+      "sha1": "0281d0ef8134b0a4f6ebd3e87d237e08c1eb9c2f"
+    },
+    {
+      "path": "assets/fonts/Nunito-ExtraBlack.ttf",
+      "sha1": "558492970a9569b951869b5e99fe16155f8b1a50"
+    },
+    {
+      "path": "assets/fonts/Nunito-ExtraBlackItalic.ttf",
+      "sha1": "60b9f1ac0fd076cd55bf5f2ff49bc2db998d23e9"
+    },
+    {
+      "path": "assets/fonts/Nunito-ExtraBold.ttf",
+      "sha1": "86cfdbdf0ec7bb0ec4e3e11a648ed2e417a6e9ff"
+    },
+    {
+      "path": "assets/fonts/Nunito-ExtraBoldItalic.ttf",
+      "sha1": "1c071359e2ec89fd6ba720a0128249ab7bbae6a8"
+    },
+    {
+      "path": "assets/fonts/Nunito-ExtraLight.ttf",
+      "sha1": "d2a04df5cb798d33a9447664c0015c627c31c155"
+    },
+    {
+      "path": "assets/fonts/Nunito-ExtraLightItalic.ttf",
+      "sha1": "5f18e3ce176d523937f6c6b791ba0723361b4e4c"
+    },
+    {
+      "path": "assets/fonts/Nunito-Italic.ttf",
+      "sha1": "c4e8152c6d1e15873cb77be9c801e1ae4f69a2b1"
+    },
+    {
+      "path": "assets/fonts/Nunito-Light.ttf",
+      "sha1": "bc0b11f94f9b258cb1100ab57540a34775df728b"
+    },
+    {
+      "path": "assets/fonts/Nunito-LightItalic.ttf",
+      "sha1": "d4e499484e988d5665101ddf91c953d376fc8d35"
+    },
+    {
+      "path": "assets/fonts/Nunito-Medium.ttf",
+      "sha1": "802dc0828ac2f5434f15927ef2418bfdc483e4a3"
+    },
+    {
+      "path": "assets/fonts/Nunito-MediumItalic.ttf",
+      "sha1": "df1aa355c1cd59f14c7fc9492d4830f4d303f4ce"
+    },
+    {
+      "path": "assets/fonts/Nunito-OFL.txt",
+      "sha1": "ea1d3dd9f212f4cdc16caa33faa6ebe48860a8c4"
+    },
+    {
+      "path": "assets/fonts/Nunito-Regular.ttf",
+      "sha1": "700bde5bb2e3e81d62bd0b0853f94ccdad6f679e"
+    },
+    {
+      "path": "assets/fonts/Nunito-SemiBold.ttf",
+      "sha1": "c64f4ea0d2ae0eecc60fd1dd0b3a2a36613f4718"
+    },
+    {
+      "path": "assets/fonts/Nunito-SemiBoldItalic.ttf",
+      "sha1": "5b2145b3d5c87ddf3be9dbaef7aaeee86e4cc3b8"
+    }
+  ]
+}

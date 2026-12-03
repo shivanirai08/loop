@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useCallback } from 'react';
-import { Text, View, Image, ScrollView } from 'react-native';
+import { View, Image, ScrollView } from 'react-native';
+import { AppText as Text } from '../../../components/ui/AppText';
 import { useTheme } from '../../../theme';
 import { createStyles } from './styles';
 import { Screen } from '../../../components';

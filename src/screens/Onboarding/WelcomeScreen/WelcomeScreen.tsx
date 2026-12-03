@@ -1,22 +1,12 @@
 import React, { useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  AppState,
-  AppStateStatus,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  Image,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-  useWindowDimensions,
-  Platform,
-} from 'react-native';
+import { Alert, AppState, AppStateStatus, Pressable, ScrollView, View, useWindowDimensions, Platform } from 'react-native';
+import { AppText as Text } from '../../../components/ui/AppText';
+import { Bell, Smartphone } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import notifee, { AuthorizationStatus } from '@notifee/react-native';
-import mimoImage from '../../../assets/images/momo.png';
+import Video from 'react-native-video';
+import momoAnimation from '../../../assets/animation/momo.mp4';
 import { Screen } from '../../../components';
 import { OnboardingStackParamList } from '../../../navigation/types';
 import AppUsageMethods from '../../../native/AppUsageModule';
@@ -31,19 +21,20 @@ type IntroPage = {
 
 const INTRO_PAGES: IntroPage[] = [
   {
-    title: 'Hey, this is',
-    name: 'Mimo',
-    description: 'Your partner in helping you to be a better you.',
+    title: "Hey, I'm",
+    name: 'Momo',
+    description:
+      "Your little companion for a more mindful digital life. Together, we'll make more time for what matters.",
   },
   {
     title: 'Less Scrolling.\nMore Living.',
     description:
-      "I'll help you notice mindless scrolling and build healthier digital habits, one move at a time.\n\nAllow Notifications access to continue.",
+      "I'll help you notice mindless scrolling and build healthier digital habits, one move at a time.",
   },
   {
     title: "Let's Look\nOut For You.",
     description:
-      'Enable usage access so I can notice scrolling loops and gently remind you to take a break.\n\nSteps to continue...',
+      'Enable Usage Access so I can notice scrolling loops and gently remind you to take a break.',
   },
 ];
 
@@ -55,11 +46,10 @@ export const WelcomeScreen = () => {
   const waitingForUsagePermission = useRef(false);
   const [page, setPage] = useState(0);
   const { width, height } = useWindowDimensions();
-  const mascotSize = Math.min(width * 0.88, height * 0.42, 350);
-
-  const handlePageChange = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    setPage(Math.round(event.nativeEvent.contentOffset.x / width));
-  };
+  const animationWidth = Math.max(
+    0,
+    Math.min(width - 48, 380, Math.max(180, height - 420) * (342 / 300)),
+  );
 
   React.useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState: AppStateStatus) => {
@@ -153,44 +143,125 @@ export const WelcomeScreen = () => {
         <ScrollView
           ref={scrollRef}
           horizontal
-          pagingEnabled
           scrollEnabled={false}
           bounces={false}
           showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={handlePageChange}
           style={styles.pages}
-          accessibilityLabel="Mimo introduction"
+          accessibilityLabel="Momo introduction"
         >
-          {INTRO_PAGES.map((intro, index) => (
-            <View key={intro.title} style={[styles.page, { width }]}>
-              <View style={[styles.mascotArea, { height: mascotSize + 16 }]}>
-                <Image source={mimoImage} resizeMode="contain" style={styles.mascotImage} />
-              </View>
+          {INTRO_PAGES.map((intro, index) => {
+            if (index === 0) {
+              return (
+                <View key={intro.title} style={[styles.page, styles.welcomePage, { width }]}>
+                  <View style={styles.brand}>
+                    <Text style={styles.brandName}>moodo</Text>
+                    <Text style={styles.brandTagline}>Be mindful of every move</Text>
+                  </View>
 
-              <View style={styles.copy}>
-                {index === 0 ? (
-                  <>
+                  <View
+                    style={[
+                      styles.animationFrame,
+                      { width: animationWidth, aspectRatio: 342 / 300 },
+                    ]}
+                  >
+                    <Video
+                      source={momoAnimation}
+                      style={styles.animationVideo}
+                      resizeMode="cover"
+                      repeat
+                      muted
+                      paused={page !== 0}
+                    />
+                  </View>
+
+                  <View style={styles.welcomeCopy}>
                     <Text style={styles.eyebrow}>{intro.title}</Text>
-                    <Text style={styles.name}>{intro.name}</Text>
-                  </>
-                ) : (
-                  <Text style={styles.title}>{intro.title}</Text>
-                )}
-                <Text style={styles.description}>{intro.description}</Text>
+                    <Text
+                      style={[
+                        styles.name,
+                        {
+                          fontSize: Math.min(58, width * 0.15),
+                          lineHeight: Math.min(66, width * 0.17),
+                        },
+                      ]}
+                    >
+                      {intro.name}
+                    </Text>
+                    <Text style={styles.welcomeDescription}>{intro.description}</Text>
+                  </View>
+                </View>
+              );
+            }
+
+            if (index === 1) {
+              return (
+                <View key={intro.title} style={[styles.page, styles.featurePage, { width }]}>
+                  <View style={styles.featureHeading}>
+                    <View style={styles.featureIcon}>
+                      <Bell color="#19493D" size={24} strokeWidth={2} />
+                    </View>
+                    <Text style={styles.kicker}>A GENTLE NUDGE, WHEN IT MATTERS</Text>
+                    <Text style={styles.featureTitle}>{intro.title}</Text>
+                    <Text style={styles.featureDescription}>{intro.description}</Text>
+                  </View>
+
+                  <View style={styles.notificationCard}>
+                    <View style={styles.notificationHeader}>
+                      <View style={styles.notificationIcon}>
+                        <Bell color="#FFFFFF" size={18} strokeWidth={2} />
+                      </View>
+                      <View style={styles.notificationIdentity}>
+                        <Text style={styles.notificationApp}>Moodo</Text>
+                        <Text style={styles.notificationSource}>A mindful moment</Text>
+                      </View>
+                      <Text style={styles.notificationTime}>now</Text>
+                    </View>
+                    <Text style={styles.notificationMessage}>
+                      You’ve been scrolling for a while. Ready to take a little break?
+                    </Text>
+                  </View>
+                </View>
+              );
+            }
+
+            return (
+              <View key={intro.title} style={[styles.page, styles.usagePage, { width }]}>
+                <View style={styles.usageIllustration}>
+                  <View style={styles.usagePhone}>
+                    <Smartphone color="#19493D" size={42} strokeWidth={1.8} />
+                  </View>
+                  <View style={styles.usageBadge}>
+                    <View style={styles.usageBadgeDot} />
+                    <Text style={styles.usageBadgeText}>Your data stays private</Text>
+                  </View>
+                </View>
+
+                <Text style={styles.kicker}>PERSONALIZED TO YOUR HABITS</Text>
+                <Text style={styles.featureTitle}>{intro.title}</Text>
+                <Text style={styles.featureDescription}>{intro.description}</Text>
+
+                <View style={styles.stepsCard}>
+                  <Text style={styles.stepsTitle}>One quick setup</Text>
+                  <Text style={styles.stepText}>1. Open Usage Access settings</Text>
+                  <Text style={styles.stepText}>2. Select Moodo</Text>
+                  <Text style={styles.stepText}>3. Allow usage access</Text>
+                </View>
               </View>
-            </View>
-          ))}
+            );
+          })}
         </ScrollView>
 
         <View style={styles.footer}>
-          <View style={styles.progress} accessibilityLabel={`Page ${page + 1} of 3`}>
-            {INTRO_PAGES.map((intro, index) => (
-              <View
-                key={intro.title}
-                style={[styles.progressMark, index === page && styles.progressMarkActive]}
-              />
-            ))}
-          </View>
+          {page > 0 && (
+            <View style={styles.progress} accessibilityLabel={`Page ${page + 1} of 3`}>
+              {INTRO_PAGES.slice(1).map((intro, index) => (
+                <View
+                  key={intro.title}
+                  style={[styles.progressMark, index + 1 === page && styles.progressMarkActive]}
+                />
+              ))}
+            </View>
+          )}
 
           <Pressable
             accessibilityRole="button"
@@ -198,7 +269,11 @@ export const WelcomeScreen = () => {
             style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
           >
             <Text style={styles.buttonText}>
-              {page === INTRO_PAGES.length - 1 ? 'Grant Permission' : 'Next'}
+              {page === 0
+                ? "Let's go!"
+                : page === INTRO_PAGES.length - 1
+                ? 'Grant Permission'
+                : 'Next'}
             </Text>
           </Pressable>
         </View>

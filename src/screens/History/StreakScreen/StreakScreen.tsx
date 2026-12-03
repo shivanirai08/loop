@@ -1,13 +1,6 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
-import {
-  Text,
-  View,
-  Image,
-  ScrollView,
-  TouchableOpacity,
-  Dimensions,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Image, ScrollView, TouchableOpacity, Dimensions, ActivityIndicator } from 'react-native';
+import { AppText as Text } from '../../../components/ui/AppText';
 import Animated, {
   FadeInDown,
   useAnimatedStyle,

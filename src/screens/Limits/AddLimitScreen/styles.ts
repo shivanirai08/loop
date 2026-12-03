@@ -168,6 +168,7 @@ export const createStyles = (theme: ThemeType) =>
     searchInput: {
       color: theme.colors.textPrimary,
       flex: 1,
+      fontFamily: 'Nunito-Regular',
       fontSize: widthScale(16),
       height: heightScale(48),
       paddingHorizontal: widthScale(8),

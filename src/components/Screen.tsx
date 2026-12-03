@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, ViewStyle, StyleProp, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { View, ViewStyle, StyleProp, StyleSheet, TouchableOpacity } from 'react-native';
+import { AppText as Text } from './ui/AppText';
 import { SafeAreaView, Edge } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
 import { Icon } from './Icon/Icon';

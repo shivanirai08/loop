@@ -1,13 +1,6 @@
 import { useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  Image,
-  TouchableOpacity,
-  ScrollView,
-  Pressable,
-  ImageStyle,
-} from 'react-native';
+import { View, Image, TouchableOpacity, ScrollView, Pressable, ImageStyle } from 'react-native';
+import { AppText as Text } from '../../components/ui/AppText';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import Animated, {
   FadeInRight,

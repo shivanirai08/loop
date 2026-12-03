@@ -156,7 +156,7 @@ export const createStyles = (theme: ThemeType) =>
     heroTimeLarge: {
       color: theme.colors.white,
       fontFamily: theme.typography.hero.regular,
-      fontSize: widthScale(84), // Squada One is condensed, so it can be even larger
+      fontSize: widthScale(84),
       letterSpacing: -1,
       margin: 0,
       padding: 0,

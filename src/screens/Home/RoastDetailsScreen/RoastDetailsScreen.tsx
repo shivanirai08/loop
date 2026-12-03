@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { useTheme } from '../../../theme';
 import { createStyles } from './styles';
-import { Text, View, Image, TouchableOpacity } from 'react-native';
+import { View, Image, TouchableOpacity } from 'react-native';
+import { AppText as Text } from '../../../components/ui/AppText';
 import { Screen } from '../../../components';
 import { FadeInView } from '../../../components/animations';
 import { AppButton } from '../../../components/ui/AppButton';

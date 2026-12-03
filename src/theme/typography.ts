@@ -2,40 +2,42 @@ import { fontScale } from '../utils/responsive';
 
 export const typography = {
   // Primary brand font
-  family: 'DMSans',
+  family: 'Nunito-Regular',
 
   // Hero impact font (Big numbers, centerpiece)
   hero: {
-    regular: 'SquadaOne-Regular',
+    regular: 'Nunito-ExtraBold',
   },
 
   // Display styles (Headlines, titles)
   display: {
-    bold: 'DMSans-Bold',
-    extraBold: 'DMSans-ExtraBold',
+    bold: 'Nunito-Bold',
+    extraBold: 'Nunito-ExtraBold',
   },
   // Body styles (Descriptions, dialogue)
   body: {
-    regular: 'DMSans-Regular',
-    medium: 'DMSans-Medium',
-    italic: 'DMSans-Italic',
+    regular: 'Nunito-Regular',
+    medium: 'Nunito-Medium',
+    italic: 'Nunito-Italic',
   },
   // Technical styles (Labels, timestamps)
   mono: {
-    regular: 'DMSans-Regular',
-    medium: 'DMSans-Bold',
+    regular: 'Nunito-Regular',
+    medium: 'Nunito-Bold',
   },
   // Legacy styles
   h1: {
     fontSize: fontScale(32),
+    fontFamily: 'Nunito-Bold',
     fontWeight: 'bold' as const,
   },
   h2: {
     fontSize: fontScale(24),
+    fontFamily: 'Nunito-Bold',
     fontWeight: 'bold' as const,
   },
   caption: {
-    fontFamily: 'DMSans-Regular',
+    fontFamily: 'Nunito-Regular',
     fontSize: fontScale(12),
   },
 } as const;

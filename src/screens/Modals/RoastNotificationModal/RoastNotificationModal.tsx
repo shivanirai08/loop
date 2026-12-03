@@ -1,6 +1,7 @@
 import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 import React, { useMemo, useEffect } from 'react';
-import { Text, View, Image } from 'react-native';
+import { View, Image } from 'react-native';
+import { AppText as Text } from '../../../components/ui/AppText';
 import LinearGradient from 'react-native-linear-gradient';
 import { RootStackParamList, RootNavigationProp } from '../../../navigation/types';
 import { useTheme } from '../../../theme';

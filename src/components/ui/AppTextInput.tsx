@@ -4,13 +4,13 @@ import {
   TextInput,
   TextInputProps,
   View,
-  Text,
   ViewStyle,
   StyleProp,
   TextStyle,
   FocusEvent,
   BlurEvent,
 } from 'react-native';
+import { AppText as Text, getNunitoFontFamily } from './AppText';
 import { useTheme } from '../../theme';
 import Animated, {
   useAnimatedStyle,
@@ -80,7 +80,12 @@ export const AppTextInput: React.FC<AppTextInputProps> = ({
       >
         {leftIcon && <View style={styles.icon}>{leftIcon}</View>}
         <TextInput
-          style={[styles.input, { color: theme.colors.textPrimary }, inputStyle]}
+          style={[
+            styles.input,
+            { color: theme.colors.textPrimary },
+            inputStyle,
+            { fontFamily: getNunitoFontFamily(inputStyle) },
+          ]}
           placeholderTextColor={theme.colors.textSecondary}
           onFocus={handleFocus}
           onBlur={handleBlur}

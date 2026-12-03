@@ -1,17 +1,7 @@
 /* eslint-disable react-native/no-unused-styles */
 import React, { useMemo } from 'react';
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  TouchableOpacityProps,
-  ViewStyle,
-  StyleProp,
-  TextStyle,
-  ActivityIndicator,
-  GestureResponderEvent,
-  View,
-} from 'react-native';
+import { StyleSheet, TouchableOpacity, TouchableOpacityProps, ViewStyle, StyleProp, TextStyle, ActivityIndicator, GestureResponderEvent, View } from 'react-native';
+import { AppText as Text } from './AppText';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme, ThemeType } from '../../theme';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';

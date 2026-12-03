@@ -1,10 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { 
-  Text, 
-  View, 
-  ScrollView, 
-  TouchableOpacity, 
-} from 'react-native';
+import { View, ScrollView, TouchableOpacity } from 'react-native';
+import { AppText as Text } from '../../../components/ui/AppText';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { HistoryNavigationProp } from '../../../navigation/types';
 import { useTheme } from '../../../theme';
