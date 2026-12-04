@@ -4,6 +4,9 @@ interface AppUsageNativeInterface {
   hasPermission(): Promise<boolean>;
   openUsageSettings(): void;
   openAccessibilitySettings(): void;
+  hasAccessibilityPermission(): Promise<boolean>;
+  hasOverlayPermission(): Promise<boolean>;
+  openOverlaySettings(): void;
   getUsageStats(startTime: number, endTime: number, includeIcons: boolean): Promise<AppUsage[]>;
   getInstalledApps(): Promise<AppInfo[]>;
 }
@@ -50,6 +53,32 @@ export const openUsageSettings = (): void => {
 
 export const openAccessibilitySettings = (): void => {
   if (Platform.OS === 'android') AppUsageModule?.openAccessibilitySettings();
+};
+
+export const hasAccessibilityPermission = async (): Promise<boolean> => {
+  if (Platform.OS !== 'android') return false;
+  try {
+    return (await AppUsageModule?.hasAccessibilityPermission()) ?? false;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error checking Accessibility access:', error);
+    return false;
+  }
+};
+
+export const hasOverlayPermission = async (): Promise<boolean> => {
+  if (Platform.OS !== 'android') return false;
+  try {
+    return (await AppUsageModule?.hasOverlayPermission()) ?? false;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error checking display-over-other-apps access:', error);
+    return false;
+  }
+};
+
+export const openOverlaySettings = (): void => {
+  if (Platform.OS === 'android') AppUsageModule?.openOverlaySettings();
 };
 
 export const getUsageStats = async (
@@ -115,6 +144,9 @@ const AppUsageMethods = {
   hasUsagePermission,
   openUsageSettings,
   openAccessibilitySettings,
+  hasAccessibilityPermission,
+  hasOverlayPermission,
+  openOverlaySettings,
   getUsageStats,
   getTodayUsageStats,
   getInstalledApps,

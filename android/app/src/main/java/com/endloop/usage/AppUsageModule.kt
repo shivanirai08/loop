@@ -5,6 +5,7 @@ import android.app.AppOpsManager
 import android.app.usage.UsageStats
 import android.app.usage.UsageStatsManager
 import android.content.Context
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
@@ -14,8 +15,10 @@ import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Process
 import android.provider.Settings
+import android.text.TextUtils
 import android.util.Base64
 import com.facebook.react.bridge.*
+import com.endloop.accessibility.MoodoAccessibilityService
 import java.io.ByteArrayOutputStream
 
 class AppUsageModule(reactContext: ReactApplicationContext) :
@@ -86,6 +89,58 @@ class AppUsageModule(reactContext: ReactApplicationContext) :
             val intent = Intent(Settings.ACTION_SETTINGS)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             reactApplicationContext.startActivity(intent)
+        }
+    }
+
+    @ReactMethod
+    fun hasOverlayPermission(promise: Promise) {
+        promise.resolve(Settings.canDrawOverlays(reactApplicationContext))
+    }
+
+    @ReactMethod
+    fun openOverlaySettings() {
+        val intent = Intent(
+            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+            Uri.parse("package:${reactApplicationContext.packageName}")
+        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            reactApplicationContext.startActivity(intent)
+        } catch (error: Exception) {
+            val fallback = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            reactApplicationContext.startActivity(fallback)
+        }
+    }
+
+    @ReactMethod
+    fun hasAccessibilityPermission(promise: Promise) {
+        try {
+            val enabled = Settings.Secure.getInt(
+                reactApplicationContext.contentResolver,
+                Settings.Secure.ACCESSIBILITY_ENABLED,
+                0
+            ) == 1
+            if (!enabled) {
+                promise.resolve(false)
+                return
+            }
+
+            val enabledServices = Settings.Secure.getString(
+                reactApplicationContext.contentResolver,
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+            ) ?: ""
+            val splitter = TextUtils.SimpleStringSplitter(':')
+            splitter.setString(enabledServices)
+            val serviceComponent = ComponentName(
+                reactApplicationContext,
+                MoodoAccessibilityService::class.java
+            )
+            val isEnabled = splitter.any { entry ->
+                ComponentName.unflattenFromString(entry) == serviceComponent
+            }
+            promise.resolve(isEnabled)
+        } catch (error: Exception) {
+            promise.reject("ERROR_ACCESSIBILITY_STATUS", error.message, error)
         }
     }
 

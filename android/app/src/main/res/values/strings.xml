@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Endloop</string>
+    <string name="accessibility_service_name">Moodo app awareness</string>
+    <string name="accessibility_service_description">Detects which app is currently open so Moodo can support your focus. Moodo does not read screen text or content.</string>
 </resources>

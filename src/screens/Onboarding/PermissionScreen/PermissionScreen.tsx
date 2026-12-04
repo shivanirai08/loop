@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, AppState, AppStateStatus, Platform, Pressable, View } from 'react-native';
+import { Alert, AppState, AppStateStatus, Platform, Pressable, ScrollView, View } from 'react-native';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import notifee, { AuthorizationStatus } from '@notifee/react-native';
@@ -8,21 +8,27 @@ import { AppText as Text } from '../../../components/ui/AppText';
 import { Screen, AppButton } from '../../../components';
 import { OnboardingStackParamList } from '../../../navigation/types';
 import AppUsageMethods from '../../../native/AppUsageModule';
-import { getHasLaunched, getUserName } from '../../../utils/storage';
+import { getHasLaunched } from '../../../utils/storage';
 import { createStyles } from './styles';
 
 export const PermissionScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<OnboardingStackParamList>>();
   const styles = useMemo(() => createStyles(), []);
   const [usageGranted, setUsageGranted] = useState(false);
+  const [accessibilityGranted, setAccessibilityGranted] = useState(false);
+  const [overlayGranted, setOverlayGranted] = useState(false);
   const [notificationsGranted, setNotificationsGranted] = useState(false);
 
   const refresh = useCallback(async () => {
-    const [usage, notifications] = await Promise.all([
+    const [usage, accessibility, overlay, notifications] = await Promise.all([
       AppUsageMethods.hasUsagePermission(),
+      AppUsageMethods.hasAccessibilityPermission(),
+      AppUsageMethods.hasOverlayPermission(),
       notifee.getNotificationSettings(),
     ]);
     setUsageGranted(usage);
+    setAccessibilityGranted(accessibility);
+    setOverlayGranted(overlay);
     setNotificationsGranted(notifications.authorizationStatus === AuthorizationStatus.AUTHORIZED);
   }, []);
 
@@ -69,6 +75,7 @@ export const PermissionScreen = () => {
   return (
     <Screen showBackButton onBack={() => navigation.goBack()}>
       <View style={styles.container}>
+        <ScrollView style={styles.scrollArea} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.progressLabel}>SETUP · 2 OF 3</Text>
         <View style={styles.progressTrack}>{[0, 1, 2].map((step) => <View key={step} style={[styles.progressSegment, step < 2 && styles.progressActive]} />)}</View>
         <Text style={styles.title}>A little access.{ '\n' }A lot more awareness.</Text>
@@ -78,12 +85,13 @@ export const PermissionScreen = () => {
         </View>
 
         {permissionRow(<Clock3 color="#19483B" size={21} />, 'Usage access', 'See screen time and app activity.', 'Required for tracking', usageGranted ? 'Enabled' : 'Enable', () => AppUsageMethods.openUsageSettings(), usageGranted)}
-        {permissionRow(<ShieldCheck color="#19483B" size={21} />, 'Accessibility', 'Pause distracting apps at your limit.', 'Optional · for app blocking', 'Open settings', openAccessibility)}
+        {permissionRow(<ShieldCheck color="#19483B" size={21} />, 'Accessibility', 'Detect which app is in the foreground for focus support.', 'Optional · app names only; no screen content', 'Open settings', openAccessibility, accessibilityGranted)}
+        {Platform.OS === 'android' && permissionRow(<ShieldCheck color="#19483B" size={21} />, 'Display over other apps', 'Show a Moodo intervention while a configured app is open.', 'Required for on-screen interventions', overlayGranted ? 'Enabled' : 'Open settings', () => AppUsageMethods.openOverlaySettings(), overlayGranted)}
         {permissionRow(<Bell color="#19483B" size={21} />, 'Notifications', 'Get a gentle nudge before your limit.', 'Optional · for reminders', notificationsGranted ? 'Enabled' : 'Enable', async () => {
           try { await notifee.requestPermission(); await refresh(); }
           catch { Alert.alert('Permission unavailable', 'You can enable notifications later in device settings.'); }
         }, notificationsGranted)}
-
+        </ScrollView>
         <View style={styles.footer}>
           <AppButton title="Continue" onPress={continueToNext} gradientColors={['#19483B', '#19483B']} textStyle={{ color: '#FFFFFF', fontFamily: 'Nunito-Bold', fontSize: 16, letterSpacing: 0, textTransform: 'none' }} />
           <Text style={styles.footerNote}>You’ll be taken to your device settings for each permission.</Text>

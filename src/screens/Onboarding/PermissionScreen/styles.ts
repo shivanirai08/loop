@@ -2,6 +2,8 @@ import { StyleSheet } from 'react-native';
 
 export const createStyles = () => StyleSheet.create({
   container: { backgroundColor: '#F6FAF3', flex: 1, paddingHorizontal: 24, paddingBottom: 16 },
+  scrollArea: { flex: 1 },
+  content: { paddingBottom: 12 },
   progressLabel: { color: '#536E61', fontFamily: 'Nunito-Bold', fontSize: 11, letterSpacing: 0.5, marginTop: 12 },
   progressTrack: { flexDirection: 'row', gap: 6, marginTop: 10, marginBottom: 25 },
   progressSegment: { backgroundColor: '#DCE6DC', borderRadius: 3, flex: 1, height: 4 },
