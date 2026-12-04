@@ -10,6 +10,7 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
+  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import mimoImage from '../../../assets/images/momo.png';
@@ -21,10 +22,11 @@ import { createStyles } from './styles';
 export const SplashScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { width, height } = useWindowDimensions();
-  const mascotSize = Math.min(width * 1.25, height * 0.66);
+  const mascotSize = Math.min(width * 1.16, height * 0.58);
   const brandOpacity = useSharedValue(0);
   const brandTranslateY = useSharedValue(-height * 0.23);
-  const mascotScale = useSharedValue(0.5);
+  const mascotScale = useSharedValue(0.424);
+  const mascotTranslateY = useSharedValue(57);
   const taglineOpacity = useSharedValue(0);
   const taglineTranslateY = useSharedValue(12);
   const splashComplete = useSharedValue(0);
@@ -55,10 +57,17 @@ export const SplashScreen = () => {
   }, [navigation]);
 
   useEffect(() => {
-    mascotScale.value = withTiming(0.85, {
-      duration: 2800,
-      easing: Easing.out(Easing.cubic),
-    });
+    mascotScale.value = withDelay(250, withSequence(
+      withTiming(1.025, { duration: 700, easing: Easing.inOut(Easing.cubic) }),
+      withTiming(1, { duration: 400, easing: Easing.inOut(Easing.cubic) }),
+    ));
+    mascotTranslateY.value = withDelay(250, withSequence(
+      withTiming(-12, { duration: 700, easing: Easing.inOut(Easing.cubic) }),
+      withTiming(0, { duration: 400, easing: Easing.inOut(Easing.cubic) }),
+      withTiming(-9, { duration: 800, easing: Easing.inOut(Easing.cubic) }),
+      withTiming(0, { duration: 800, easing: Easing.inOut(Easing.cubic) }),
+      withTiming(-9, { duration: 800, easing: Easing.inOut(Easing.cubic) }),
+    ));
     brandOpacity.value = withDelay(650, withTiming(1, { duration: 850 }));
     brandTranslateY.value = withDelay(
       650,
@@ -80,6 +89,7 @@ export const SplashScreen = () => {
 
     return () => {
       cancelAnimation(mascotScale);
+      cancelAnimation(mascotTranslateY);
       cancelAnimation(splashComplete);
     };
   }, [
@@ -87,6 +97,7 @@ export const SplashScreen = () => {
     brandTranslateY,
     checkStateAndNavigate,
     mascotScale,
+    mascotTranslateY,
     splashComplete,
     taglineOpacity,
     taglineTranslateY,
@@ -97,9 +108,11 @@ export const SplashScreen = () => {
     transform: [{ translateY: brandTranslateY.value }],
   }));
   const mascotStyle = useAnimatedStyle(() => ({
-    width: mascotSize * mascotScale.value,
-    height: (mascotSize * mascotScale.value * 768) / 683,
-    marginLeft: -(mascotSize * mascotScale.value) / 2,
+    width: mascotSize,
+    height: (mascotSize * 731) / 680,
+    marginLeft: -mascotSize / 2,
+    opacity: 1,
+    transform: [{ translateY: mascotTranslateY.value }, { scale: mascotScale.value }],
   }));
   const taglineStyle = useAnimatedStyle(() => ({
     opacity: taglineOpacity.value,

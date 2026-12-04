@@ -1,15 +1,13 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { Alert, AppState, AppStateStatus, Pressable, ScrollView, View, useWindowDimensions, Platform } from 'react-native';
+import React, { useMemo, useRef } from 'react';
+import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { AppText as Text } from '../../../components/ui/AppText';
 import { Bell, Smartphone } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import notifee, { AuthorizationStatus } from '@notifee/react-native';
 import Video from 'react-native-video';
 import momoAnimation from '../../../assets/animation/momo.mp4';
 import { Screen } from '../../../components';
 import { OnboardingStackParamList } from '../../../navigation/types';
-import AppUsageMethods from '../../../native/AppUsageModule';
 import { useTheme } from '../../../theme';
 import { createStyles } from './styles';
 
@@ -43,98 +41,15 @@ export const WelcomeScreen = () => {
   const styles = useMemo(() => createStyles(theme), [theme]);
   const navigation = useNavigation<NativeStackNavigationProp<OnboardingStackParamList>>();
   const scrollRef = useRef<ScrollView>(null);
-  const waitingForUsagePermission = useRef(false);
-  const [page, setPage] = useState(0);
+  const page = 0;
   const { width, height } = useWindowDimensions();
   const animationWidth = Math.max(
     0,
     Math.min(width - 48, 380, Math.max(180, height - 420) * (342 / 300)),
   );
 
-  React.useEffect(() => {
-    const subscription = AppState.addEventListener('change', (nextState: AppStateStatus) => {
-      if (nextState !== 'active' || !waitingForUsagePermission.current) {
-        return;
-      }
-
-      void AppUsageMethods.hasUsagePermission().then(hasPermission => {
-        if (hasPermission) {
-          waitingForUsagePermission.current = false;
-          navigation.navigate('ProfileSurvey');
-        }
-      });
-    });
-
-    return () => subscription.remove();
-  }, [navigation]);
-
-  const goToPage = (nextPage: number) => {
-    scrollRef.current?.scrollTo({ x: width * nextPage, animated: true });
-    setPage(nextPage);
-  };
-
-  const requestNotifications = async () => {
-    try {
-      const settings = await notifee.requestPermission();
-      if (settings.authorizationStatus === AuthorizationStatus.AUTHORIZED) {
-        goToPage(2);
-        return;
-      }
-
-      Alert.alert(
-        'Notifications are off',
-        'Enable notifications in your phone settings to continue.',
-        [
-          { text: 'Not now', style: 'cancel' },
-          {
-            text: 'Open Settings',
-            onPress: () => {
-              void notifee.openNotificationSettings();
-            },
-          },
-        ],
-      );
-    } catch (error) {
-      Alert.alert('Permission error', 'Unable to request notification access.');
-      // eslint-disable-next-line no-console
-      console.error('Unable to request notification permission:', error);
-    }
-  };
-
-  const requestUsagePermission = async () => {
-    if (Platform.OS !== 'android') {
-      Alert.alert('Unavailable', 'Usage Access is currently supported on Android only.');
-      return;
-    }
-
-    try {
-      if (await AppUsageMethods.hasUsagePermission()) {
-        navigation.navigate('ProfileSurvey');
-        return;
-      }
-
-      waitingForUsagePermission.current = true;
-      AppUsageMethods.openUsageSettings();
-    } catch (error) {
-      waitingForUsagePermission.current = false;
-      Alert.alert('Permission error', 'Unable to open Usage Access settings.');
-      // eslint-disable-next-line no-console
-      console.error('Unable to open Usage Access settings:', error);
-    }
-  };
-
   const handleContinue = () => {
-    if (page === 0) {
-      goToPage(1);
-      return;
-    }
-
-    if (page === 1) {
-      void requestNotifications();
-      return;
-    }
-
-    void requestUsagePermission();
+    navigation.navigate('ProfileSurvey');
   };
 
   return (

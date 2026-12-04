@@ -1,4 +1,5 @@
 export * from './AllDoneScreen/AllDoneScreen';
+export * from './AccessRequiredScreen/AccessRequiredScreen';
 export * from './InitialRoastScreen/InitialRoastScreen';
 export * from './PermissionScreen/PermissionScreen';
 export * from './ProfileSurveyScreen/ProfileSurveyScreen';

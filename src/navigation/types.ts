@@ -24,6 +24,7 @@ export type OnboardingStackParamList = {
   Welcome: undefined;
   Permission: undefined;
   ProfileSurvey: undefined;
+  AccessRequired: undefined;
   InitialRoast: {
     name: string;
     age: string;

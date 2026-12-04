@@ -36,7 +36,7 @@ export const createStyles = (brandSize: number, screenHeight: number) =>
       position: 'absolute',
     },
     mascot: {
-      bottom: 0,
+      bottom: -screenHeight * 0.02,
       left: '50%',
       position: 'absolute',
     },

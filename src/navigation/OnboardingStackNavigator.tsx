@@ -4,6 +4,7 @@ import {
   WelcomeScreen,
   PermissionScreen,
   ProfileSurveyScreen,
+  AccessRequiredScreen,
   InitialRoastScreen,
   SetLimitsScreen,
   RoastStyleScreen,
@@ -19,6 +20,7 @@ export const OnboardingStackNavigator = () => {
       <Stack.Screen name="Welcome" component={WelcomeScreen} />
       <Stack.Screen name="Permission" component={PermissionScreen} />
       <Stack.Screen name="ProfileSurvey" component={ProfileSurveyScreen} />
+      <Stack.Screen name="AccessRequired" component={AccessRequiredScreen} />
       <Stack.Screen name="InitialRoast" component={InitialRoastScreen} />
       <Stack.Screen name="SetLimits" component={SetLimitsScreen} />
       <Stack.Screen name="RoastStyle" component={RoastStyleScreen} />

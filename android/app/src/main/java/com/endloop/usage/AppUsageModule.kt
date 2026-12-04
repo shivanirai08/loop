@@ -77,6 +77,19 @@ class AppUsageModule(reactContext: ReactApplicationContext) :
     }
 
     @ReactMethod
+    fun openAccessibilitySettings() {
+        try {
+            val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            reactApplicationContext.startActivity(intent)
+        } catch (e: Exception) {
+            val intent = Intent(Settings.ACTION_SETTINGS)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            reactApplicationContext.startActivity(intent)
+        }
+    }
+
+    @ReactMethod
     fun getUsageStats(startTime: Double, endTime: Double, includeIcons: Boolean, promise: Promise) {
         try {
             val usageStatsManager = reactApplicationContext

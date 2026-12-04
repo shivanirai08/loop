@@ -1,241 +1,76 @@
-import React, { useState, useMemo } from 'react';
-import { View, Animated, Dimensions } from 'react-native';
-import { AppText as Text } from '../../../components/ui/AppText';
+import React, { useMemo, useState } from 'react';
+import { Pressable, ScrollView, Switch, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { AppText as Text } from '../../../components/ui/AppText';
+import { Screen, AppButton, AppTextInput } from '../../../components';
 import { OnboardingStackParamList } from '../../../navigation/types';
 import { useTheme } from '../../../theme';
-import { Screen } from '../../../components/Screen';
-import { AppButton } from '../../../components/ui/AppButton';
-import { AppTextInput } from '../../../components/ui/AppTextInput';
+import { getFocusDuration, getFocusEnabled, getUserName, setFocusDuration, setFocusEnabled, setUserName } from '../../../utils/storage';
 import { createStyles } from './styles';
-import { setUserName } from '../../../utils/storage';
 
-const { width } = Dimensions.get('window');
-
-const NameStep = ({ value, onChange }: { value: string; onChange: (text: string) => void }) => {
-  const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
-  return (
-    <View style={styles.stepContainer}>
-      <Text style={styles.question}>What is your name?</Text>
-      <AppTextInput
-        placeholder="Enter your name"
-        value={value}
-        onChangeText={onChange}
-        autoFocus
-      />
-    </View>
-  );
-};
-
-const AgeStep = ({ value, onChange }: { value: string; onChange: (text: string) => void }) => {
-  const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
-  return (
-    <View style={styles.stepContainer}>
-      <Text style={styles.question}>How old are you?</Text>
-      <AppTextInput
-        placeholder="Enter your age"
-        value={value}
-        onChangeText={text => {
-          const numericText = text.replaceAll(/\D/g, '');
-          if (numericText === '' || Number.parseInt(numericText, 10) <= 100) {
-            onChange(numericText);
-          }
-        }}
-        keyboardType="numeric"
-        autoFocus
-      />
-    </View>
-  );
-};
-
-const GenderStep = ({ value, onChange }: { value: string; onChange: (text: string) => void }) => {
-  const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
-  return (
-    <View style={styles.stepContainer}>
-      <Text style={styles.question}>What is your gender?</Text>
-      <View style={styles.optionsGrid}>
-        {['Male', 'Female', 'Non-binary', 'Prefer not to say'].map(option => (
-          <View key={option} style={styles.optionItem}>
-            <AppButton
-              title={option}
-              variant={value === option ? 'primary' : 'secondary'}
-              onPress={() => onChange(option)}
-              style={styles.optionButton}
-            />
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-};
-
-const UsageStep = ({ value, onChange }: { value: string; onChange: (text: string) => void }) => {
-  const { theme } = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
-  return (
-    <View style={styles.stepContainer}>
-      <Text style={styles.question}>Daily phone usage?</Text>
-      <Text style={styles.description}>Hours spent scrolling on average.</Text>
-      <AppTextInput
-        placeholder="e.g. 5"
-        value={value}
-        onChangeText={text => {
-          const numericText = text.replaceAll(/[^0-9.]/g, '');
-          const val = Number.parseFloat(numericText);
-          if (numericText === '' || (!Number.isNaN(val) && val < 24)) {
-            onChange(numericText);
-          }
-        }}
-        keyboardType="numeric"
-        autoFocus
-      />
-    </View>
-  );
-};
+const DURATIONS = [15, 25, 45];
 
 export const ProfileSurveyScreen = () => {
   const { theme } = useTheme();
-  const navigation = useNavigation<NativeStackNavigationProp<OnboardingStackParamList>>();
   const styles = useMemo(() => createStyles(theme), [theme]);
+  const navigation = useNavigation<NativeStackNavigationProp<OnboardingStackParamList>>();
+  const [name, updateName] = useState(getUserName() === 'Stranger' ? '' : getUserName());
+  const [focusEnabled, updateFocusEnabled] = useState(getFocusEnabled());
+  const [duration, updateDuration] = useState(getFocusDuration());
 
-  const [currentStep, setCurrentStep] = useState(0);
-  const [formData, setFormData] = useState({
-    name: '',
-    age: '',
-    gender: '',
-    usage: '',
-  });
-
-  const [slideAnim] = useState(() => new Animated.Value(0));
-
-  const isStepValid = () => {
-    switch (currentStep) {
-      case 0:
-        return formData.name.trim().length > 0;
-      case 1: {
-        const age = Number.parseInt(formData.age, 10);
-        return !Number.isNaN(age) && age > 0 && age <= 100;
-      }
-      case 2:
-        return formData.gender.length > 0;
-      case 3: {
-        const usageValue = Number.parseFloat(formData.usage);
-        return !Number.isNaN(usageValue) && usageValue >= 0 && usageValue < 24;
-      }
-      default:
-        return false;
-    }
-  };
-
-  const handleNext = () => {
-    if (!isStepValid()) {
-      return;
-    }
-    if (currentStep < 3) {
-      Animated.timing(slideAnim, {
-        toValue: -(currentStep + 1) * width,
-        duration: 400,
-        useNativeDriver: true,
-      }).start();
-      setCurrentStep(prev => prev + 1);
-    } else {
-      setUserName(formData.name);
-      navigation.navigate('InitialRoast', {
-        name: formData.name,
-        age: formData.age,
-        gender: formData.gender,
-        usage: formData.usage,
-      });
-    }
-  };
-
-  const handleBack = () => {
-    if (currentStep > 0) {
-      Animated.timing(slideAnim, {
-        toValue: -(currentStep - 1) * width,
-        duration: 400,
-        useNativeDriver: true,
-      }).start();
-      setCurrentStep(prev => prev - 1);
-    } else {
-      navigation.goBack();
-    }
+  const continueSetup = () => {
+    if (!name.trim()) return;
+    setUserName(name.trim());
+    setFocusEnabled(focusEnabled);
+    setFocusDuration(duration);
+    navigation.navigate('Permission');
   };
 
   return (
-    <Screen showBackButton={true} onBack={handleBack}>
-      <View style={styles.container}>
-        <View style={styles.progressContainer}>
-          <Text style={styles.progressText}>
-            Step {currentStep + 1} of 4
-          </Text>
+    <Screen showBackButton onBack={() => navigation.goBack()}>
+      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+        <View style={styles.progressHeader}>
+          <Text style={styles.progressLabel}>SETUP · 1 OF 3</Text>
+          <View style={styles.progressTrack}>
+            {[0, 1, 2].map((step) => <View key={step} style={[styles.progressSegment, step === 0 && styles.progressActive]} />)}
+          </View>
         </View>
+        <Text style={styles.eyebrow}>MAKE IT YOURS</Text>
+        <Text style={styles.title}>A little about you</Text>
+        <Text style={styles.subtitle}>Let’s make room for what matters to you.</Text>
 
-        <Animated.View
-          style={[
-            styles.contentMask,
-            {
-              transform: [{ translateX: slideAnim }],
-              width: width * 4,
-            },
-          ]}
-        >
-          <View style={styles.stepWrapper}>
-            <NameStep
-              value={formData.name}
-              onChange={text => setFormData(prev => ({ ...prev, name: text }))}
-            />
-          </View>
-          <View style={styles.stepWrapper}>
-            <AgeStep
-              value={formData.age}
-              onChange={text => setFormData(prev => ({ ...prev, age: text }))}
-            />
-          </View>
-          <View style={styles.stepWrapper}>
-            <GenderStep
-              value={formData.gender}
-              onChange={text => setFormData(prev => ({ ...prev, gender: text }))}
-            />
-          </View>
-          <View style={styles.stepWrapper}>
-            <UsageStep
-              value={formData.usage}
-              onChange={text => setFormData(prev => ({ ...prev, usage: text }))}
-            />
-          </View>
-        </Animated.View>
+        <Text style={styles.fieldLabel}>What should I call you?</Text>
+        <AppTextInput placeholder="Your name" value={name} onChangeText={updateName} autoCapitalize="words" />
 
-        <View style={styles.footer}>
-          {currentStep === 0 ? (
-            <AppButton
-              title="Continue"
-              onPress={handleNext}
-              disabled={!isStepValid()}
-              style={styles.fullButton}
-            />
-          ) : (
-            <View style={styles.buttonGroup}>
-              <AppButton
-                title="Back"
-                variant="secondary"
-                onPress={handleBack}
-                style={styles.backButton}
-              />
-              <AppButton
-                title={currentStep === 3 ? 'Finish' : 'Continue'}
-                onPress={handleNext}
-                disabled={!isStepValid()}
-                style={styles.nextButton}
-              />
+        <View style={styles.focusCard}>
+          <View style={styles.focusHeading}>
+            <View style={styles.focusCopy}>
+              <Text style={styles.fieldLabel}>Focus sessions</Text>
+              <Text style={styles.helper}>Optional quiet time for a task you choose.</Text>
             </View>
+            <Switch value={focusEnabled} onValueChange={updateFocusEnabled} trackColor={{ true: '#69C7A3' }} />
+          </View>
+          {focusEnabled && (
+            <>
+              <Text style={styles.helper}>Choose a session duration</Text>
+              <View style={styles.durationRow}>
+                {DURATIONS.map((minutes) => (
+                  <Pressable key={minutes} accessibilityRole="button" accessibilityState={{ selected: duration === minutes }} onPress={() => updateDuration(minutes)} style={[styles.durationChip, duration === minutes && styles.durationSelected]}>
+                    <Text style={[styles.durationText, duration === minutes && styles.durationTextSelected]}>{minutes} min</Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Text style={styles.helper}>You can change this or turn Focus off any time.</Text>
+            </>
           )}
         </View>
-      </View>
+
+        <View style={styles.footer}>
+          <AppButton title="Continue" onPress={continueSetup} disabled={!name.trim()} gradientColors={['#19483B', '#19483B']} textStyle={{ color: '#FFFFFF', fontFamily: 'Nunito-Bold', fontSize: 16, letterSpacing: 0, textTransform: 'none' }} />
+          <Text style={styles.privacy}>Your name stays on your device.</Text>
+        </View>
+      </ScrollView>
     </Screen>
   );
 };

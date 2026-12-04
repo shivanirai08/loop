@@ -3,6 +3,7 @@ import { NativeModules, Platform } from 'react-native';
 interface AppUsageNativeInterface {
   hasPermission(): Promise<boolean>;
   openUsageSettings(): void;
+  openAccessibilitySettings(): void;
   getUsageStats(startTime: number, endTime: number, includeIcons: boolean): Promise<AppUsage[]>;
   getInstalledApps(): Promise<AppInfo[]>;
 }
@@ -45,6 +46,10 @@ export const openUsageSettings = (): void => {
   if (Platform.OS === 'android') {
     AppUsageModule?.openUsageSettings();
   }
+};
+
+export const openAccessibilitySettings = (): void => {
+  if (Platform.OS === 'android') AppUsageModule?.openAccessibilitySettings();
 };
 
 export const getUsageStats = async (
@@ -109,6 +114,7 @@ export const getInstalledApps = async (): Promise<AppInfo[]> => {
 const AppUsageMethods = {
   hasUsagePermission,
   openUsageSettings,
+  openAccessibilitySettings,
   getUsageStats,
   getTodayUsageStats,
   getInstalledApps,
