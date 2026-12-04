@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {
   WelcomeScreen,
   PermissionScreen,
+  PermissionDetailsScreen,
   ProfileSurveyScreen,
   AccessRequiredScreen,
   InitialRoastScreen,
@@ -19,6 +20,7 @@ export const OnboardingStackNavigator = () => {
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Welcome" component={WelcomeScreen} />
       <Stack.Screen name="Permission" component={PermissionScreen} />
+      <Stack.Screen name="PermissionDetails" component={PermissionDetailsScreen} />
       <Stack.Screen name="ProfileSurvey" component={ProfileSurveyScreen} />
       <Stack.Screen name="AccessRequired" component={AccessRequiredScreen} />
       <Stack.Screen name="InitialRoast" component={InitialRoastScreen} />

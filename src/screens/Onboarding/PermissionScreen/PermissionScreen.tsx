@@ -8,10 +8,20 @@ import { AppText as Text } from '../../../components/ui/AppText';
 import { Screen, AppButton } from '../../../components';
 import { OnboardingStackParamList } from '../../../navigation/types';
 import AppUsageMethods from '../../../native/AppUsageModule';
-import { getHasLaunched } from '../../../utils/storage';
+import { setHasLaunched } from '../../../utils/storage';
 import { createStyles } from './styles';
 
-export const PermissionScreen = () => {
+type PermissionStepScreenProps = { step: 2 | 3 };
+
+const goHome = (navigation: NativeStackNavigationProp<OnboardingStackParamList>) => {
+  setHasLaunched(true);
+  navigation.getParent()?.dispatch(CommonActions.reset({
+    index: 0,
+    routes: [{ name: 'App', params: { screen: 'HomeStack', params: { screen: 'HomeScreen' } } }],
+  }));
+};
+
+const PermissionStepScreen = ({ step }: PermissionStepScreenProps) => {
   const navigation = useNavigation<NativeStackNavigationProp<OnboardingStackParamList>>();
   const styles = useMemo(() => createStyles(), []);
   const [usageGranted, setUsageGranted] = useState(false);
@@ -20,7 +30,7 @@ export const PermissionScreen = () => {
   const [notificationsGranted, setNotificationsGranted] = useState(false);
 
   const refresh = useCallback(async () => {
-    const [usage, accessibility, overlay, notifications] = await Promise.all([
+    const [usage, accessibility, overlay, notificationSettings] = await Promise.all([
       AppUsageMethods.hasUsagePermission(),
       AppUsageMethods.hasAccessibilityPermission(),
       AppUsageMethods.hasOverlayPermission(),
@@ -29,7 +39,10 @@ export const PermissionScreen = () => {
     setUsageGranted(usage);
     setAccessibilityGranted(accessibility);
     setOverlayGranted(overlay);
-    setNotificationsGranted(notifications.authorizationStatus === AuthorizationStatus.AUTHORIZED);
+    setNotificationsGranted(
+      notificationSettings.authorizationStatus === AuthorizationStatus.AUTHORIZED ||
+      notificationSettings.authorizationStatus === AuthorizationStatus.PROVISIONAL,
+    );
   }, []);
 
   useEffect(() => {
@@ -48,55 +61,125 @@ export const PermissionScreen = () => {
     AppUsageMethods.openAccessibilitySettings();
   };
 
-  const continueToNext = () => {
-    if (getHasLaunched() && usageGranted) {
-      navigation.getParent()?.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'App' }] }));
+  const continueSetup = () => {
+    if (step === 2) {
+      navigation.navigate('PermissionDetails');
       return;
     }
-    if (usageGranted) navigation.navigate('SetLimits');
-    else navigation.navigate('AccessRequired');
+    if (!usageGranted) {
+      navigation.navigate('AccessRequired');
+      return;
+    }
+    goHome(navigation);
   };
 
-  const permissionRow = (icon: React.ReactNode, title: string, description: string, note: string, action: string, onPress: () => void, granted?: boolean) => (
-    <View style={styles.card}>
+  const permissionRow = (
+    icon: React.ReactNode,
+    title: string,
+    description: string,
+    note: string,
+    action: string,
+    onPress: () => void,
+    granted: boolean,
+  ) => (
+    <View style={styles.card} key={title}>
       <View style={styles.cardTop}>
         <View style={styles.icon}>{icon}</View>
         <View style={styles.cardCopy}>
           <Text style={styles.cardTitle}>{title}</Text>
           <Text style={styles.cardDescription}>{description}</Text>
-          <Text style={styles.cardNote}>{granted ? 'Enabled' : note}</Text>
+          <Text style={[styles.cardNote, granted && styles.cardNoteGranted]}>{granted ? 'Enabled' : note}</Text>
         </View>
-        {granted === undefined ? <Pressable accessibilityRole="button" onPress={onPress} style={styles.action}><Text style={styles.actionText}>{action}</Text></Pressable> : null}
       </View>
-      {granted !== undefined && !granted ? <Pressable accessibilityRole="button" onPress={onPress} style={styles.action}><Text style={styles.actionText}>{action}</Text></Pressable> : null}
+      {!granted && (
+        <Pressable accessibilityRole="button" onPress={onPress} style={styles.action}>
+          <Text style={styles.actionText}>{action}</Text>
+        </Pressable>
+      )}
     </View>
   );
 
   return (
-    <Screen showBackButton onBack={() => navigation.goBack()}>
+    <Screen showBackButton onBack={() => navigation.goBack()} backgroundColor="#F6FAF3">
       <View style={styles.container}>
         <ScrollView style={styles.scrollArea} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.progressLabel}>SETUP · 2 OF 3</Text>
-        <View style={styles.progressTrack}>{[0, 1, 2].map((step) => <View key={step} style={[styles.progressSegment, step < 2 && styles.progressActive]} />)}</View>
-        <Text style={styles.title}>A little access.{ '\n' }A lot more awareness.</Text>
-        <Text style={styles.subtitle}>Choose what you’re comfortable sharing.</Text>
-        <View style={styles.timeline}>
-          <Text style={styles.timelineText}>1  Usage access  ·  2  Accessibility  ·  3  Notifications</Text>
-        </View>
+          <Text style={styles.progressLabel}>SETUP · {step} OF 3</Text>
+          <View style={styles.progressTrack}>
+            {[0, 1, 2].map((index) => (
+              <View key={index} style={[styles.progressSegment, index < step && styles.progressActive]} />
+            ))}
+          </View>
+          <Text style={styles.title}>{step === 2 ? 'Choose what Moodo can access' : 'One last step for reminders'}</Text>
+          <Text style={styles.subtitle}>
+            {step === 2
+              ? 'Usage access is needed for your activity dashboard. Accessibility is optional and only checks which app is open.'
+              : 'These permissions are optional. You can change them any time in device settings.'}
+          </Text>
 
-        {permissionRow(<Clock3 color="#19483B" size={21} />, 'Usage access', 'See screen time and app activity.', 'Required for tracking', usageGranted ? 'Enabled' : 'Enable', () => AppUsageMethods.openUsageSettings(), usageGranted)}
-        {permissionRow(<ShieldCheck color="#19483B" size={21} />, 'Accessibility', 'Detect which app is in the foreground for focus support.', 'Optional · app names only; no screen content', 'Open settings', openAccessibility, accessibilityGranted)}
-        {Platform.OS === 'android' && permissionRow(<ShieldCheck color="#19483B" size={21} />, 'Display over other apps', 'Show a Moodo intervention while a configured app is open.', 'Required for on-screen interventions', overlayGranted ? 'Enabled' : 'Open settings', () => AppUsageMethods.openOverlaySettings(), overlayGranted)}
-        {permissionRow(<Bell color="#19483B" size={21} />, 'Notifications', 'Get a gentle nudge before your limit.', 'Optional · for reminders', notificationsGranted ? 'Enabled' : 'Enable', async () => {
-          try { await notifee.requestPermission(); await refresh(); }
-          catch { Alert.alert('Permission unavailable', 'You can enable notifications later in device settings.'); }
-        }, notificationsGranted)}
+          {step === 2 ? (
+            <>
+              {permissionRow(
+                <Clock3 color="#19483B" size={21} />,
+                'Usage access',
+                'Show your app activity and screen time in the dashboard.',
+                'Required for the activity dashboard',
+                'Open settings',
+                () => AppUsageMethods.openUsageSettings(),
+                usageGranted,
+              )}
+              {permissionRow(
+                <ShieldCheck color="#19483B" size={21} />,
+                'Accessibility',
+                'Notice which app is open to support focus features.',
+                'Optional · app names only; no screen content',
+                'Open settings',
+                openAccessibility,
+                accessibilityGranted,
+              )}
+            </>
+          ) : (
+            <>
+              {Platform.OS === 'android' && permissionRow(
+                <ShieldCheck color="#19483B" size={21} />,
+                'Display over other apps',
+                'Allow on-screen Moodo reminders while a configured app is open.',
+                'Optional · needed for on-screen interventions',
+                'Open settings',
+                () => AppUsageMethods.openOverlaySettings(),
+                overlayGranted,
+              )}
+              {permissionRow(
+                <Bell color="#19483B" size={21} />,
+                'Notifications',
+                'Receive gentle reminders from Moodo.',
+                'Optional · for reminders',
+                'Enable notifications',
+                async () => {
+                  try {
+                    await notifee.requestPermission();
+                    await refresh();
+                  } catch {
+                    Alert.alert('Permission unavailable', 'You can enable notifications later in device settings.');
+                  }
+                },
+                notificationsGranted,
+              )}
+            </>
+          )}
         </ScrollView>
         <View style={styles.footer}>
-          <AppButton title="Continue" onPress={continueToNext} gradientColors={['#19483B', '#19483B']} textStyle={{ color: '#FFFFFF', fontFamily: 'Nunito-Bold', fontSize: 16, letterSpacing: 0, textTransform: 'none' }} />
-          <Text style={styles.footerNote}>You’ll be taken to your device settings for each permission.</Text>
+          <AppButton
+            title={step === 2 ? 'Continue' : 'Continue to Moodo'}
+            onPress={continueSetup}
+            gradientColors={['#19483B', '#19483B']}
+            textStyle={{ color: '#FFFFFF', fontFamily: 'Nunito-Bold', fontSize: 16, letterSpacing: 0, textTransform: 'none' }}
+          />
+          <Text style={styles.footerNote}>You can update these choices later in Settings.</Text>
         </View>
       </View>
     </Screen>
   );
 };
+
+export const PermissionScreen = () => <PermissionStepScreen step={2} />;
+export const PermissionDetailsScreen = () => <PermissionStepScreen step={3} />;

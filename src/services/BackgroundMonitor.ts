@@ -88,6 +88,7 @@ class BackgroundMonitor {
       }
 
       const todayStats = await AppUsageMethods.getTodayUsageStats(false);
+      const foregroundPackage = await AppUsageMethods.getForegroundAppPackage();
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
       const todayString = now.toISOString().split('T')[0];
@@ -95,6 +96,12 @@ class BackgroundMonitor {
       const tenMinBlock = Math.floor(now.getMinutes() / 10);
 
       for (const limit of limits) {
+        if (limit.isPaused) {
+          continue;
+        }
+        if (foregroundPackage && foregroundPackage !== limit.packageName) {
+          continue;
+        }
         const stat = todayStats.find(s => s.packageName === limit.packageName);
         if (!stat || limit.packageName === 'com.android.settings') {
           continue;
@@ -124,7 +131,20 @@ class BackgroundMonitor {
           const currentKey = `${todayString}_H${hour}_M${tenMinBlock}`;
 
           if (lastNotified !== currentKey) {
-            await this.triggerNotification(limit.appName, minutesUsed, minutesUsed - limit.limitMinutes);
+            const overlayShown = foregroundPackage === limit.packageName
+              ? await AppUsageMethods.showInterventionOverlay(
+                  'individual_app_limit',
+                  `${limit.appName} limit reached`,
+                  `You chose a ${limit.limitMinutes} minute limit for ${limit.appName}. Take a moment to decide what you want to do next.`,
+                  'Leave app',
+                  'Continue',
+                  'leave_app',
+                  'continue',
+                )
+              : false;
+            if (!overlayShown) {
+              await this.triggerNotification(limit.appName, minutesUsed, minutesUsed - limit.limitMinutes);
+            }
             storage.set(`${NOTIFIED_KEY}${limit.packageName}`, currentKey);
           }
         }

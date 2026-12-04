@@ -53,7 +53,7 @@ export const WelcomeScreen = () => {
   };
 
   return (
-    <Screen showBackButton={false}>
+    <Screen showBackButton={false} backgroundColor="#F3F8F1">
       <View style={styles.container}>
         <ScrollView
           ref={scrollRef}

@@ -15,9 +15,9 @@ import { getUserName } from '../../../utils/storage';
 import { getLatestRoast, RoastHistoryItem } from '../../../utils/roasts';
 import { getStreakStats, StreakStats } from '../../../utils/streaks';
 
-import { getMascotForRatio } from '../../../utils/mascot';
 import MainLogo from '../../../assets/svgs/MainLogo';
-import { DAILY_GOAL_MS, AGENT_ONE_LINERS, AGENT_TIPS } from '../../../constants';
+import { AGENT_ONE_LINERS, AGENT_TIPS } from '../../../constants';
+import mascotMonitoring from '../../../assets/images/mascot_monitoring.png';
 
 const AnimatedFadeInView = Animated.createAnimatedComponent(FadeInView);
 
@@ -125,23 +125,6 @@ export const HomeScreen = () => {
 
   const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
-  const verdict = useMemo(() => {
-    const hours = totalScreenTime / (1000 * 60 * 60);
-    if (hours < 1) {
-      return 'Clean record. Agent LOOP is cautiously optimistic.';
-    }
-    if (hours < 2) {
-      return 'Manageable. For now. Agent LOOP is watching.';
-    }
-    if (hours < 3) {
-      return 'Case file thickening. HQ has been notified.';
-    }
-    if (hours < 4) {
-      return 'Threat level: Elevated. Agent LOOP is not pleased.';
-    }
-    return 'Subject has exceeded acceptable parameters. Intervention imminent.';
-  }, [totalScreenTime]);
-
   const animatedProps = useAnimatedProps(() => {
     const msValue = animatedTimeMs.value;
     const hrs = Math.floor(msValue / (1000 * 60 * 60));
@@ -164,7 +147,7 @@ export const HomeScreen = () => {
             style={styles.heroTimeLarge}
             animatedProps={animatedProps}
           />
-          <Text style={styles.heroLabel}>{verdict.toUpperCase()}</Text>
+          <Text style={styles.heroLabel}>SCREEN TIME TODAY</Text>
         </View>
       </FadeInView>
     );
@@ -321,13 +304,11 @@ export const HomeScreen = () => {
                 >
                   <View style={styles.emptyRoastHeader}>
                     {(() => {
-                      const ratio = totalScreenTime / DAILY_GOAL_MS;
-                      const img = getMascotForRatio(ratio);
                       const label = 'AGENT LOOP IS MONITORING';
 
                       return (
                         <>
-                          <Image source={img} style={styles.emptyRoastMascot} />
+                          <Image source={mascotMonitoring} style={styles.emptyRoastMascot} />
                           <Text style={styles.emptyRoastLabel}>{label}</Text>
                         </>
                       );
@@ -345,7 +326,7 @@ export const HomeScreen = () => {
           )}
 
           <View style={styles.usageContainer}>
-            <Text style={styles.sectionTitle}>TOP OFFENDERS</Text>
+            <Text style={styles.sectionTitle}>APP ACTIVITY</Text>
             <View style={styles.appCardsVertical}>
               {isDataLoaded && usage.slice(0, 3).map((item, index) => renderAppCard(item, index))}
             </View>

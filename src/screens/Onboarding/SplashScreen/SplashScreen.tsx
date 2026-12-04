@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { Image, View, useWindowDimensions } from 'react-native';
+import { Image, StatusBar, View, useWindowDimensions } from 'react-native';
 import { AppText as Text } from '../../../components/ui/AppText';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -15,7 +15,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import mimoImage from '../../../assets/images/momo.png';
 import { RootStackParamList } from '../../../navigation/types';
-import AppUsageMethods from '../../../native/AppUsageModule';
 import { getHasLaunched } from '../../../utils/storage';
 import { createStyles } from './styles';
 
@@ -39,12 +38,6 @@ export const SplashScreen = () => {
         return;
       }
 
-      const hasPermission = await AppUsageMethods.hasUsagePermission();
-      if (!hasPermission) {
-        navigation.replace('Onboarding', { screen: 'Permission' });
-        return;
-      }
-
       navigation.replace('App', {
         screen: 'HomeStack',
         params: { screen: 'HomeScreen' },
@@ -58,28 +51,25 @@ export const SplashScreen = () => {
 
   useEffect(() => {
     mascotScale.value = withDelay(250, withSequence(
-      withTiming(1.025, { duration: 700, easing: Easing.inOut(Easing.cubic) }),
-      withTiming(1, { duration: 400, easing: Easing.inOut(Easing.cubic) }),
+      withTiming(1.025, { duration: 420, easing: Easing.inOut(Easing.cubic) }),
+      withTiming(1, { duration: 260, easing: Easing.inOut(Easing.cubic) }),
     ));
     mascotTranslateY.value = withDelay(250, withSequence(
-      withTiming(-12, { duration: 700, easing: Easing.inOut(Easing.cubic) }),
-      withTiming(0, { duration: 400, easing: Easing.inOut(Easing.cubic) }),
-      withTiming(-9, { duration: 800, easing: Easing.inOut(Easing.cubic) }),
-      withTiming(0, { duration: 800, easing: Easing.inOut(Easing.cubic) }),
-      withTiming(-9, { duration: 800, easing: Easing.inOut(Easing.cubic) }),
+      withTiming(-8, { duration: 420, easing: Easing.inOut(Easing.cubic) }),
+      withTiming(0, { duration: 260, easing: Easing.inOut(Easing.cubic) }),
     ));
-    brandOpacity.value = withDelay(650, withTiming(1, { duration: 850 }));
+    brandOpacity.value = withDelay(250, withTiming(1, { duration: 500 }));
     brandTranslateY.value = withDelay(
-      650,
-      withTiming(0, { duration: 1800, easing: Easing.out(Easing.cubic) }),
+      250,
+      withTiming(0, { duration: 700, easing: Easing.out(Easing.cubic) }),
     );
-    taglineOpacity.value = withDelay(1800, withTiming(1, { duration: 650 }));
+    taglineOpacity.value = withDelay(800, withTiming(1, { duration: 350 }));
     taglineTranslateY.value = withDelay(
-      1800,
-      withTiming(0, { duration: 650, easing: Easing.out(Easing.cubic) }),
+      800,
+      withTiming(0, { duration: 350, easing: Easing.out(Easing.cubic) }),
     );
     splashComplete.value = withDelay(
-      4800,
+      2500,
       withTiming(1, { duration: 1 }, finished => {
         if (finished) {
           runOnJS(checkStateAndNavigate)();
@@ -121,6 +111,7 @@ export const SplashScreen = () => {
 
   return (
     <View style={styles.container}>
+      <StatusBar backgroundColor="#F3F8F1" barStyle="dark-content" />
       <Animated.View style={[styles.brand, brandStyle]}>
         <Text style={styles.wordmark}>moodo</Text>
         <Animated.Text style={[styles.tagline, taglineStyle]}>
@@ -130,11 +121,6 @@ export const SplashScreen = () => {
 
       <Animated.View style={[styles.mascot, mascotStyle]}>
         <Image source={mimoImage} resizeMode="contain" style={styles.mascotImage} />
-        <View style={styles.indicators}>
-          {[0, 1, 2].map(dot => (
-            <View key={dot} style={[styles.indicator, dot === 0 && styles.indicatorActive]} />
-          ))}
-        </View>
       </Animated.View>
     </View>
   );

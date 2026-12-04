@@ -23,6 +23,7 @@ export type RootStackParamList = {
 export type OnboardingStackParamList = {
   Welcome: undefined;
   Permission: undefined;
+  PermissionDetails: undefined;
   ProfileSurvey: undefined;
   AccessRequired: undefined;
   InitialRoast: {

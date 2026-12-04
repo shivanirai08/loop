@@ -1,4 +1,3 @@
-export const DAILY_GOAL_MS = 180 * 60 * 1000; // 3 hours in milliseconds
 export const AGENT_ONE_LINERS = [
   'Still here? Agent LOOP noticed.',
   'The file grows thicker every day.',

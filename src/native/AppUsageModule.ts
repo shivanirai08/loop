@@ -5,8 +5,19 @@ interface AppUsageNativeInterface {
   openUsageSettings(): void;
   openAccessibilitySettings(): void;
   hasAccessibilityPermission(): Promise<boolean>;
+  getForegroundAppPackage(): Promise<string | null>;
   hasOverlayPermission(): Promise<boolean>;
   openOverlaySettings(): void;
+  showInterventionOverlay(
+    type: string,
+    title: string,
+    message: string,
+    primaryLabel: string,
+    secondaryLabel: string,
+    primaryAction: string,
+    secondaryAction: string,
+  ): Promise<boolean>;
+  dismissInterventionOverlay(): void;
   getUsageStats(startTime: number, endTime: number, includeIcons: boolean): Promise<AppUsage[]>;
   getInstalledApps(): Promise<AppInfo[]>;
 }
@@ -77,8 +88,44 @@ export const hasOverlayPermission = async (): Promise<boolean> => {
   }
 };
 
+export const getForegroundAppPackage = async (): Promise<string | null> => {
+  if (Platform.OS !== 'android') return null;
+  try {
+    return (await AppUsageModule?.getForegroundAppPackage()) ?? null;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error reading foreground app from Accessibility service:', error);
+    return null;
+  }
+};
+
 export const openOverlaySettings = (): void => {
   if (Platform.OS === 'android') AppUsageModule?.openOverlaySettings();
+};
+
+export const showInterventionOverlay = async (
+  type: string,
+  title: string,
+  message: string,
+  primaryLabel: string,
+  secondaryLabel: string,
+  primaryAction: string,
+  secondaryAction: string,
+): Promise<boolean> => {
+  if (Platform.OS !== 'android' || !(await hasOverlayPermission())) return false;
+  try {
+    return (await AppUsageModule?.showInterventionOverlay(
+      type, title, message, primaryLabel, secondaryLabel, primaryAction, secondaryAction,
+    )) ?? false;
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Unable to show Moodo intervention:', error);
+    return false;
+  }
+};
+
+export const dismissInterventionOverlay = (): void => {
+  if (Platform.OS === 'android') AppUsageModule?.dismissInterventionOverlay();
 };
 
 export const getUsageStats = async (
@@ -145,8 +192,11 @@ const AppUsageMethods = {
   openUsageSettings,
   openAccessibilitySettings,
   hasAccessibilityPermission,
+  getForegroundAppPackage,
   hasOverlayPermission,
   openOverlaySettings,
+  showInterventionOverlay,
+  dismissInterventionOverlay,
   getUsageStats,
   getTodayUsageStats,
   getInstalledApps,

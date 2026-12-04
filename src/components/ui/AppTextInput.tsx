@@ -52,7 +52,7 @@ export const AppTextInput: React.FC<AppTextInputProps> = ({
         error ? theme.colors.error : theme.colors.primary,
       ],
     ),
-  }));
+  }), [error, theme.colors.border, theme.colors.error, theme.colors.primary]);
 
   const handleFocus = (e: FocusEvent) => {
     setIsFocused(true);
@@ -74,7 +74,7 @@ export const AppTextInput: React.FC<AppTextInputProps> = ({
       <Animated.View
         style={[
           styles.inputWrapper,
-          { backgroundColor: theme.colors.surface },
+          { backgroundColor: '#FFFFFF' },
           animatedContainerStyle,
         ]}
       >
@@ -82,11 +82,12 @@ export const AppTextInput: React.FC<AppTextInputProps> = ({
         <TextInput
           style={[
             styles.input,
-            { color: theme.colors.textPrimary },
+          { color: '#19483B' },
             inputStyle,
             { fontFamily: getNunitoFontFamily(inputStyle) },
           ]}
-          placeholderTextColor={theme.colors.textSecondary}
+          placeholderTextColor="#82958B"
+          underlineColorAndroid="transparent"
           onFocus={handleFocus}
           onBlur={handleBlur}
           {...props}
@@ -115,6 +116,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     height: '100%',
     paddingHorizontal: 16,
+    backgroundColor: '#FFFFFF',
   },
   inputWrapper: {
     alignItems: 'center',

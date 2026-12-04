@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, ViewStyle, StyleProp, StyleSheet, TouchableOpacity } from 'react-native';
+import { StatusBar, View, ViewStyle, StyleProp, StyleSheet, TouchableOpacity } from 'react-native';
 import { AppText as Text } from './ui/AppText';
 import { SafeAreaView, Edge } from 'react-native-safe-area-context';
 import { useTheme } from '../theme';
@@ -13,9 +13,10 @@ interface ScreenProps {
   title?: string;
   showBackButton?: boolean;
   onBack?: () => void;
+  backgroundColor?: string;
 }
 
-export const Screen = ({ children, style, edges, title, showBackButton = true, onBack }: ScreenProps) => {
+export const Screen = ({ children, style, edges, title, showBackButton = true, onBack, backgroundColor }: ScreenProps) => {
   const { theme } = useTheme();
   const navigation = useNavigation();
 
@@ -29,9 +30,13 @@ export const Screen = ({ children, style, edges, title, showBackButton = true, o
 
   return (
     <SafeAreaView 
-      style={[styles.container, { backgroundColor: theme.colors.background }, style]} 
+      style={[styles.container, { backgroundColor: backgroundColor ?? theme.colors.background }, style]}
       edges={edges ?? ['top', 'left', 'right', 'bottom']}
     >
+      <StatusBar
+        backgroundColor={backgroundColor ?? theme.colors.background}
+        barStyle={backgroundColor ? 'dark-content' : theme.isDark ? 'light-content' : 'dark-content'}
+      />
       {(title !== undefined || showBackButton) && (
         <View style={styles.header}>
           <View style={styles.leftContainer}>
@@ -39,7 +44,7 @@ export const Screen = ({ children, style, edges, title, showBackButton = true, o
               <TouchableOpacity 
                 activeOpacity={0.7}
                 onPress={handleBack} 
-                style={[styles.backButton, { backgroundColor: theme.colors.surface }]}
+                style={[styles.backButton, { backgroundColor: backgroundColor ?? theme.colors.surface }]}
               >
                 <Icon color={theme.colors.textPrimary} name="ArrowLeft" size={20} />
               </TouchableOpacity>
