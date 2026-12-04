@@ -66,7 +66,8 @@ const PermissionStepScreen = ({ step }: PermissionStepScreenProps) => {
       navigation.navigate('PermissionDetails');
       return;
     }
-    if (!usageGranted) {
+    const missingRequiredAccess = !usageGranted || (Platform.OS === 'android' && !accessibilityGranted);
+    if (missingRequiredAccess) {
       navigation.navigate('AccessRequired');
       return;
     }

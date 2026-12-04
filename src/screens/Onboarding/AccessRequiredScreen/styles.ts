@@ -14,4 +14,5 @@ export const createStyles = () => StyleSheet.create({
   stepText: { color: '#19483B', fontFamily: 'Nunito-Bold', fontSize: 12, lineHeight: 20 },
   footer: { marginTop: 'auto', paddingBottom: 16 },
   skipButton: { marginTop: 4 },
+  secondaryAction: { marginTop: 8 },
 });
